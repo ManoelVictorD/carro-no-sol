@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carro no Sol: cabine quente com ocupante avisa antes</title>
+<meta name="description" content="ESP32 com temperatura e presença na cabine que avisa, com som local e no celular em escalonamento, quando criança, pessoa idosa ou animal fica em carro fechado no sol. Simulador completo sem hardware.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="theme-color" content="#9a3412">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="frame-buster.js"></script>
+<script src="observabilidade-ui.js"></script>
+<link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Carro no Sol">
+<meta property="og:description" content="ESP32 com temperatura e presença na cabine que avisa, com som local e no celular em escalonamento, quando criança, pessoa idosa ou animal fica em carro fechado no sol. Simulador completo sem hardware.">
+<meta property="og:url" content="https://manoelvictord.github.io/carro-no-sol/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Carro no Sol", "url": "https://manoelvictord.github.io/carro-no-sol/", "description": "ESP32 com temperatura e presença na cabine que avisa, com som local e no celular em escalonamento, quando criança, pessoa idosa ou animal fica em carro fechado no sol. Simulador completo sem hardware.", "inLanguage": "pt-BR", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}}</script>
+</head>
+<body>
+<a class="pular skip-link" href="#simulador">Pular para o simulador</a>
+<header class="faixa-sol">
+  <p class="faixa-marca">Vigia de cabine</p>
+  <p class="faixa-nota">A onda de calor cobre a cidade. Quem ficou dentro do carro precisa de aviso agora.</p>
+  <div class="faixa-nav" role="navigation" aria-label="Zonas da pagina">
+    <a href="#simulador">Simulador</a>
+    <a href="#resposta">Resposta</a>
+    <a href="#calibracao">Calibração</a>
+    <a href="#hardware">Aparelho</a>
+  </div>
+</header>
+
+<div class="topo">
+  <div class="topo-texto">
+    <h1>carro<br>no sol</h1>
+    <p class="subtitulo">Um sensor de temperatura e um sensor de presença dentro da cabine cruzam calor, presença e tempo de exposição, com limiar por ocupante. Quando o limite cruza, o aparelho apita no carro e avisa no celular em escalonamento, a tempo de abrir e retirar quem ficou.</p>
+    <div class="sinal estado-carregando" id="carimbo" data-estado="carregando" role="status" aria-live="polite" aria-busy="true">
+      <span class="sinal-rotulo">Na cabine agora</span>
+      <span class="sinal-texto" id="sinal-texto">Carregando a vigia...</span>
+    </div>
+  </div>
+  <canvas id="termometro-cabine" width="360" height="36" aria-hidden="true"></canvas>
+  <div class="cabine-cena" id="cabine-cena" data-intensidade="2" aria-hidden="true">
+    <svg class="cabine-svg" viewBox="0 0 360 250" role="img">
+      <rect x="0" y="0" width="360" height="250" class="ceu"/>
+      <circle cx="312" cy="42" r="26" class="sol"/>
+      <g class="raios"><line x1="312" y1="4" x2="312" y2="16"/><line x1="274" y1="42" x2="286" y2="42"/><line x1="338" y1="42" x2="350" y2="42"/><line x1="286" y1="16" x2="294" y2="24"/><line x1="330" y1="24" x2="338" y2="16"/></g>
+      <rect x="0" y="208" width="360" height="42" class="asfalto"/>
+      <path d="M38 196 L58 150 Q66 132 92 128 L118 92 Q126 80 146 80 L224 80 Q244 80 256 96 L282 128 Q318 134 326 156 L330 196 Z" class="carroceria"/>
+      <path d="M128 126 L148 92 L182 92 L182 126 Z" class="vidro"/>
+      <path d="M192 126 L192 92 L222 92 Q236 92 246 106 L262 126 Z" class="vidro"/>
+      <circle cx="104" cy="198" r="24" class="roda"/><circle cx="104" cy="198" r="10" class="calota"/>
+      <circle cx="268" cy="198" r="24" class="roda"/><circle cx="268" cy="198" r="10" class="calota"/>
+      <circle cx="164" cy="112" r="9" class="sensor-ponto"/>
+      <rect x="156" y="104" width="16" height="16" rx="3" class="sensor-caixa"/>
+      <path d="M70 66 Q110 44 150 66" class="onda-calor"/>
+      <path d="M90 48 Q130 28 170 48" class="onda-calor"/>
+    </svg>
+    <p class="numero-impacto"><span id="numero-amplitude">37</span><span class="unidade">°C na cabine</span></p>
+    <p class="cabine-nota">Temperatura informada no simulador. O sol esquenta a cabine conforme a temperatura e a presença que você marca.</p>
+  </div>
+</div>
+
+<main>
+  <section class="zona-simulador" id="simulador" aria-labelledby="titulo-simulador">
+    <div class="zona-cabeca">
+      <span class="selo-zona" aria-hidden="true">zona 1</span>
+      <h2 id="titulo-simulador">Simulador sem hardware</h2>
+    </div>
+    <p class="nota">Tudo nesta página roda no seu navegador, com valores que você informa. Não é medição em tempo real de nenhum sensor e nenhum limiar aqui é norma médica nem garantia de detecção: são valores de projeto, ajustáveis por ocupante.</p>
+
+    <div class="cenarios" role="group" aria-label="Cenários prontos">
+      <button type="button" data-cenario="seguro">Cabine segura</button>
+      <button type="button" data-cenario="atencao">Esquentando com criança</button>
+      <button type="button" data-cenario="perigo">Perigo na cabine</button>
+      <button type="button" data-cenario="critico">Crítico: retirar agora</button>
+      <button type="button" data-cenario="vazia-quente">Cabine quente vazia</button>
+      <button type="button" data-cenario="sem-leitura">Sensor sem leitura</button>
+    </div>
+
+    <form id="form-bem" novalidate>
+      <div class="grade-form">
+        <div>
+          <label for="nome">Nome do ocupante monitorado</label>
+          <input id="nome" name="nome" type="text" maxlength="60" value="Criança no banco de trás" autocomplete="off">
+          <label for="tipo">Tipo de ocupante</label>
+          <select id="tipo" name="tipo">
+            <option value="crianca" selected>Criança</option>
+            <option value="idoso">Pessoa idosa</option>
+            <option value="pet">Animal de estimação</option>
+            <option value="adulto">Pessoa adulta</option>
+            <option value="outro">Outro ocupante</option>
+          </select>
+          <label for="limiar-forte">Limiar crítico próprio, de 32 °C a 55 °C (opcional)</label>
+          <input id="limiar-forte" name="limiar-forte" type="number" min="32" max="55" step="1" placeholder="Vazio usa o padrão do ocupante" autocomplete="off">
+          <label class="caixa"><input id="leitura" type="checkbox" checked> Sensores da cabine respondendo</label>
+        </div>
+        <div>
+          <label for="amplitude">Temperatura da cabine: <output id="amplitude-saida" for="amplitude">37 °C</output></label>
+          <input id="amplitude" name="amplitude" type="range" min="15" max="60" step="1" value="37">
+          <div class="escala" aria-hidden="true">
+            <span>15 °C</span><span id="marca-suspeito">atenção</span><span id="marca-granizo">perigo</span><span id="marca-forte">crítico</span><span>60 °C</span>
+          </div>
+          <label for="impactos">Minutos de presença na cabine: <output id="impactos-saida" for="impactos">4</output></label>
+          <input id="impactos" name="impactos" type="range" min="0" max="30" step="1" value="4">
+          <label for="chuva">Presença na cabine: <output id="chuva-saida" for="chuva">presença detectada</output></label>
+          <input id="chuva" name="chuva" type="range" min="0" max="1" step="1" value="1">
+          <p class="nota">A decisão mora no cruzamento: cabine quente vazia pede ventilação; cabine quente com presença pede retirada imediata, e o tempo de exposição encurta o prazo.</p>
+        </div>
+      </div>
+      <p class="erro" id="erro-form" role="alert" hidden></p>
+      <div class="acoes">
+        <button type="submit" id="adicionar">Adicionar ocupante à vigia</button>
+        <button type="button" id="limpar-bens" class="secundario">Limpar ocupantes</button>
+      </div>
+    </form>
+
+    <div class="resultado" aria-live="polite">
+      <p class="rotulo-estado">Estado do ocupante em edição</p>
+      <p class="estado" id="estado">-</p>
+      <p id="acao">-</p>
+      <p class="margem" id="margem">-</p>
+      <div class="regua" role="img" aria-label="Temperatura da cabine contra os limiares do ocupante" id="regua">
+        <div class="regua-preenchida" id="regua-preenchida"></div>
+        <span class="regua-marca" id="regua-marca-forte">forte</span>
+      </div>
+    </div>
+
+    <h3>Ocupantes sob a vigia</h3>
+    <p id="resumo" class="resumo">Nenhum ocupante ainda.</p>
+    <ul id="lista-bens" class="lista"></ul>
+    <p id="vazio-bens" class="vazio">A vigia está vazia. Adicione criança, pessoa idosa ou animal que costuma andar no carro para começar.</p>
+  </section>
+
+  <section class="zona-resposta" id="resposta" aria-labelledby="titulo-resposta">
+    <div class="zona-cabeca">
+      <span class="selo-zona" aria-hidden="true">zona 2</span>
+      <h2 id="titulo-resposta">Registrar a resposta ao alerta</h2>
+    </div>
+    <p>O alerta tocou? Registre o que foi feito, o pico de temperatura e os minutos de presença. Retirar o ocupante é obrigatório: ventilar sem tirar a pessoa ou o animal da cabine quente não encerra o risco.</p>
+    <form id="form-resposta" novalidate>
+      <div class="grade-form">
+        <div>
+          <label for="resp-bem">Ocupante</label>
+          <select id="resp-bem"></select>
+          <label for="resp-pico">Pico de temperatura, de -20 °C a 90 °C</label>
+          <input id="resp-pico" name="resp-pico" type="number" min="-20" max="90" step="1" value="37">
+          <label for="resp-impactos">Minutos de presença no pico</label>
+          <input id="resp-impactos" name="resp-impactos" type="number" min="0" max="1440" step="1" value="4">
+        </div>
+        <fieldset>
+          <legend>O que foi feito</legend>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="retirou-ocupante" checked> Retirou o ocupante do carro</label>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="abriu-e-ventilou"> Abriu as portas e ventilou a cabine</label>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="levou-para-sombra"> Levou para sombra e local fresco</label>
+          <label class="caixa"><input type="checkbox" name="acao-resp" value="procurou-atendimento"> Procurou atendimento de saúde</label>
+        </fieldset>
+      </div>
+      <p class="erro" id="erro-resp" role="alert" hidden></p>
+      <p class="sucesso" id="sucesso-resp" role="status" hidden></p>
+      <button type="submit">Registrar resposta</button>
+    </form>
+    <h3>Histórico de alertas e respostas</h3>
+    <ul id="lista-respostas" class="lista"></ul>
+    <p id="vazio-resp" class="vazio">Nenhum alerta registrado ainda neste navegador. O primeiro entra depois do primeiro aviso da cabine.</p>
+    <div class="acoes">
+      <button type="button" id="exportar-csv" class="secundario">Exportar CSV</button>
+      <button type="button" id="exportar-json" class="secundario">Exportar JSON</button>
+      <button type="button" id="exportar-txt" class="secundario">Exportar relatório em texto</button>
+      <button type="button" id="limpar-historico" class="secundario">Apagar histórico</button>
+    </div>
+  </section>
+
+  <section class="zona-calibracao" id="calibracao" aria-labelledby="titulo-calibracao">
+    <div class="zona-cabeca">
+      <span class="selo-zona" aria-hidden="true">zona 3</span>
+      <h2 id="titulo-calibracao">Calibração dos sensores</h2>
+    </div>
+    <p>O sensor de temperatura lê a cabine por dentro e o sensor de presença confirma se há ocupante. Na ligação documentada, o ADC de 12 bits mapeia 300 para 0 °C e 3300 para 60 °C; fora das bandas é curto ou cabo rompido, nunca cabine segura.</p>
+    <div class="grade-form">
+      <div>
+        <p class="resultado-calibracao" id="resultado-calibracao" aria-live="polite">-</p>
+      </div>
+      <div>
+        <label for="leitura-adc">Sensor de temperatura no ADC: <output id="leitura-saida" for="leitura-adc">900</output></label>
+        <input id="leitura-adc" type="range" min="0" max="4095" step="10" value="900">
+        <p class="resultado-calibracao" id="resultado-supervisao" aria-live="polite">-</p>
+        <p class="nota">Banda íntegra mapeia a temperatura da cabine; fora das bandas é curto ou cabo rompido: sem leitura, nunca cabine segura. As bandas são as da ligação documentada e se confirmam na bancada de quem montar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="zona-contexto" aria-labelledby="titulo-contexto">
+    <div class="zona-cabeca">
+      <span class="selo-zona" aria-hidden="true">zona 4</span>
+      <h2 id="titulo-contexto">Por que agora: a onda de calor de dezembro</h2>
+    </div>
+    <div id="contexto-inmet"></div>
+    <div id="contexto-alerta"></div>
+  </section>
+
+  <section class="zona-hardware" id="hardware" aria-labelledby="titulo-hardware">
+    <div class="zona-cabeca">
+      <span class="selo-zona" aria-hidden="true">zona 5</span>
+      <h2 id="titulo-hardware">O aparelho de verdade</h2>
+    </div>
+    <div class="grade-form">
+      <div>
+        <h3>Materiais</h3>
+        <ul class="materiais">
+          <li>Placa ESP32 (devkit) com fonte USB de 5 V</li>
+          <li>Sensor de temperatura digital ou termistor calibrado dentro da cabine</li>
+          <li>Sensor de presença PIR ou de assento, sem câmera</li>
+          <li>Três LEDs (verde, amarelo, vermelho) com resistores de 220 ohm</li>
+          <li>Buzzer ativo de 5 V alto, para ser ouvido fora do carro, e botão de reconhecimento</li>
+          <li>Caixa resistente ao calor do painel, longe do sol direto no sensor</li>
+        </ul>
+        <p class="nota">Sem preço aqui de propósito: preço muda por loja e cidade. Confira antes de comprar e nunca pague por lista de materiais.</p>
+      </div>
+      <div>
+        <h3>Ligação</h3>
+        <table>
+          <thead><tr><th>Peça</th><th>Pino do ESP32</th></tr></thead>
+          <tbody>
+            <tr><td>Sensor de temperatura da cabine (sinal)</td><td>GPIO 34</td></tr>
+            <tr><td>Sensor de presença (digital)</td><td>GPIO 35</td></tr>
+            <tr><td>Botão de reconhecimento</td><td>GPIO 26</td></tr>
+            <tr><td>LED verde / amarelo / vermelho</td><td>GPIO 25 / 33 / 32</td></tr>
+            <tr><td>Buzzer</td><td>GPIO 14</td></tr>
+          </tbody>
+        </table>
+        <p>Segurar o botão reconhece o alerta e silencia o buzzer por um tempo, sem apagar o registro da maior temperatura. Com Wi-Fi configurado, a página local mostra estado, temperatura e maior pico, e aceita reconhecer com token, para o aviso chegar ao celular. Sem configuração, funciona offline, sem nenhuma senha padrão.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Carro no Sol é projeto aberto (MIT) de Manoel Victor Duarte. Não substitui o cuidado de quem dirige nem o alerta oficial do INMET, e limiar de temperatura não é norma médica: nunca deixe ocupante sozinho em carro fechado.</p>
+  <p><a href="https://github.com/ManoelVictorD/carro-no-sol">Código, firmware e documentação no GitHub</a></p>
+</footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
