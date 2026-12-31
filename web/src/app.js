@@ -156,7 +156,6 @@ function baixar(nomeArquivo, conteudo, tipo) {
 function atualizarCalibracao() {
   const leitura = Number($("leitura-adc").value);
   $("leitura-saida").textContent = String(leitura);
-  $("pico-saida").textContent = String(leitura);
   const banda = bandaSupervisao(leitura);
   const temp = temperaturaDeAdc(leitura);
   $("resultado-calibracao").textContent = temp === null
