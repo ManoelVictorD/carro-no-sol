@@ -1,7 +1,7 @@
 {
   "description": "ESP32 com temperatura e presença na cabine que avisa quando criança, pessoa idosa ou animal fica em carro fechado no sol. Simulador sem hardware.",
   "devDependencies": {
-    "@eslint/js": "^9.39.2",
+    "@eslint/js": "^10.0.1",
     "axe-core": "^4.14.1",
     "eslint": "^9.39.1",
     "knip": "6.57.0",
