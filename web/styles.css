@@ -219,7 +219,7 @@ fieldset { border: 1.5px solid var(--linha); border-radius: var(--raio); margin-
 .contexto { border-top: 8px solid var(--tempestade); }
 .fonte { font-size: .9rem; color: #5c4a3d; }
 table { border-collapse: collapse; width: 100%; }
-th, td { border-bottom: 1px solid var(--linha); text-align: left; padding: .45rem .5rem; }
+th, td { border-bottom: 1px solid var(--linha); text-align: left; padding: .45rem .5rem; overflow-wrap: anywhere; }
 .materiais li { margin: .35rem 0; }
 footer { max-width: 1240px; margin: 0 auto; padding: 0 1.2rem 2.4rem; color: #5c4a3d; }
 a { color: #8a3c06; }
