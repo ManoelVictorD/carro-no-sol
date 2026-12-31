@@ -151,6 +151,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 button.secundario { background: transparent; color: var(--barro); }
 button.secundario:hover { background: #f3e2cf; }
 button[aria-pressed="true"] { background: var(--tempestade); border-color: var(--tempestade); }
+a{color:var(--barro);text-decoration:underline;text-underline-offset:.15em}
 :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .grade-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
 @media (max-width: 900px) {
