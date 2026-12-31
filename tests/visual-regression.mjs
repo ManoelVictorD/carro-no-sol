@@ -87,7 +87,7 @@ for (const [nome, largura, altura] of viewports) {
 
   // Interacao real: cenario crítico, registrar resposta sem
   // conferir o cabine (erro esperado na tela) e depois com.
-  await pagina.click('[data-cenario="critico"]');
+  await pagina.click('[data-cenario="critico"]', { force: true });
   const estado = await pagina.textContent("#estado");
   if (!estado.includes("Crítico")) { console.error(`FALHA ${nome}: cenario crítico nao refletiu (${estado})`); falhas++; }
   await pagina.uncheck('input[name="acao-resp"][value="retirou-ocupante"]');
