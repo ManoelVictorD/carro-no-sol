@@ -106,7 +106,7 @@ for (const [nome, largura, altura] of viewports) {
   await pagina.evaluate(axeFonte);
   const axe = await pagina.evaluate(async () => {
     const r = await window.axe.run(document, { resultTypes: ["violations"] });
-    return r.violations.filter((v) => ["critical", "serious"].includes(v.impact)).map((v) => `${v.id} (${v.impact})`);
+    return r.violations.filter((v) => ["critical", "serious"].includes(v.impact)).map((v) => `${v.id} (${v.impact}) :: ${v.nodes.map((n) => n.html.slice(0, 140)).join(" | ")}`);
   });
   if (axe.length) { console.error(`FALHA ${nome}: axe ${axe.join(", ")}`); falhas++; }
 
@@ -114,8 +114,8 @@ for (const [nome, largura, altura] of viewports) {
 
   // Screenshot do viewport contra a baseline versionada (tolerancia
   // de rasterizacao entre fontes local e do runner: 8% dos pixels).
-  await pagina.evaluate(() => window.scrollTo(0, 0));
-  await pagina.waitForTimeout(150);
+  await pagina.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+  await pagina.waitForTimeout(600);
   const foto = await pagina.screenshot({ fullPage: false });
   writeFileSync(join(capturas, `${nome}.png`), foto);
   const baselineCaminho = new URL(`../web/tests/visual-baselines/${nome}.png`, import.meta.url).pathname;
