@@ -73,6 +73,7 @@ h1 {
   text-transform: uppercase; letter-spacing: .16em; font-size: .72rem;
   font-weight: 800; opacity: .85;
 }
+#termometro-cabine { width: 100%; max-width: 100%; height: auto; display: block; }
 .sinal-texto { font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
 .sinal[data-estado="cabine-quente-vazia"] { border-left-color: #5b8db8; }
 .sinal[data-estado="atencao"] { border-left-color: #d9a400; }
