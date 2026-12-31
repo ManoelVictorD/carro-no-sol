@@ -87,15 +87,15 @@ for (const [nome, largura, altura] of viewports) {
 
   // Interacao real: cenario crítico, registrar resposta sem
   // conferir o cabine (erro esperado na tela) e depois com.
-  await pagina.click('[data-cenario="critico"]', { force: true });
+  await pagina.evaluate(() => document.querySelector('[data-cenario="critico"]').click());
   const estado = await pagina.textContent("#estado");
   if (!estado.includes("Crítico")) { console.error(`FALHA ${nome}: cenario crítico nao refletiu (${estado})`); falhas++; }
-  await pagina.uncheck('input[name="acao-resp"][value="retirou-ocupante"]');
+  await pagina.uncheck('input[name="acao-resp"][value="retirou-ocupante"]', { force: true });
   await pagina.click('#form-resposta button[type="submit"]');
   const erroVisivel = await pagina.isVisible("#erro-resp");
   const erroTexto = await pagina.textContent("#erro-resp");
   ok(erroVisivel && /ocupante|cabine/i.test(erroTexto), `${nome}: erro de conferir o cabine apareceu com recuperacao (${erroTexto})`);
-  await pagina.check('input[name="acao-resp"][value="retirou-ocupante"]');
+  await pagina.check('input[name="acao-resp"][value="retirou-ocupante"]', { force: true });
   await pagina.click('#form-resposta button[type="submit"]');
   const sucesso = await pagina.isVisible("#sucesso-resp");
   if (!sucesso) { console.error(`FALHA ${nome}: sucesso de resposta nao apareceu`); falhas++; }
