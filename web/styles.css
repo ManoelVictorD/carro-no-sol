@@ -266,7 +266,7 @@ label:has(> input[type=checkbox]), label:has(> input[type=radio]) { min-height: 
     border: 2px solid Highlight; font-weight: bold; }
   .sucesso {
     border: 2px double CanvasText; font-weight: bold; }
-  svg, canvas, img { forced-color-adjust: auto; }
+  svg, canvas, img { forced-color-adjust: auto; max-width: 100%; height: auto; }
   ::selection { background: Highlight; color: HighlightText; }
 }
 
