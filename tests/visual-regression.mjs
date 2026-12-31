@@ -144,10 +144,10 @@ for (const [nome, largura, altura] of viewports) {
   // mostra o vazio com a proxima acao e desabilita registrar.
   const paginaVazio = await navegador.newPage({ viewport: { width: largura, height: altura } });
   await paginaVazio.goto(url, { waitUntil: "networkidle" });
-  await paginaVazio.click("#limpar-ocupantes");
+  await paginaVazio.click("#limpar-bens");
   const vazio = await paginaVazio.evaluate(() => ({
-    visivel: !document.getElementById("vazio-ocupantes").hidden,
-    texto: document.getElementById("vazio-ocupantes").textContent,
+    visivel: !document.getElementById("vazio-bens").hidden,
+    texto: document.getElementById("vazio-bens").textContent,
     registrarDesabilitado: document.querySelector('#form-resposta button[type="submit"]').disabled,
   }));
   ok(vazio.visivel && /adicione/i.test(vazio.texto) && vazio.registrarDesabilitado,
