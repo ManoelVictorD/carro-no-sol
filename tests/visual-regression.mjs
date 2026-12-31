@@ -171,12 +171,13 @@ for (const [largura, altura] of matriz) {
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       fimAlcancado: window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2,
       menorBotao: Math.min(...botoes.map((b) => b.getBoundingClientRect().height)),
+      culpado: [...document.querySelectorAll("*")].map((e) => [e.tagName + "." + e.className, Math.round(e.getBoundingClientRect().right)]).filter(([, r]) => r > document.documentElement.clientWidth + 1).slice(0, 5),
     };
   });
   ok(medida.overflow <= 0, `matriz ${largura}x${altura}: overflow ${medida.overflow}px`);
   ok(medida.fimAlcancado, `matriz ${largura}x${altura}: rolagem ate o fim`);
   ok(medida.menorBotao >= 44, `matriz ${largura}x${altura}: menor alvo de toque ${medida.menorBotao}px`);
-  console.log(`matriz ${largura}x${altura}: overflow ${medida.overflow}px, fim ${medida.fimAlcancado}, menor botao ${medida.menorBotao}px`);
+  console.log(`matriz ${largura}x${altura}: overflow ${medida.overflow}px, fim ${medida.fimAlcancado}, menor botao ${medida.menorBotao}px, culpado ${JSON.stringify(medida.culpado)}`);
   await paginaMatriz.close();
 }
 
